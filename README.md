@@ -63,6 +63,12 @@ owner cannot afford to lose.
   `/dev/ddd` ioctl.
 - [`docs/ICC_NVS.md`](docs/ICC_NVS.md) — layout of the DDD-related area in
   `/dev/iccnvs4` (sensitive bytes redacted).
+- [`docs/NVS_WRITE_RESEARCH.md`](docs/NVS_WRITE_RESEARCH.md) — what is known
+  about writing to ICC NVS, the SceSysCore `pwrite` precedent, and a safe
+  experiment protocol.
+- [`docs/ICCNVS4_TOOL.md`](docs/ICCNVS4_TOOL.md) — the `iccnvs4_tool` payload:
+  dump the DDD-state record, test the write path safely, and how to contribute
+  a dump from a drive in a known state.
 - [`payloads/`](payloads) — C sources for the ps5-payload-sdk toolchain.
 - [`scripts/`](scripts) — Python helpers for binary analysis.
 

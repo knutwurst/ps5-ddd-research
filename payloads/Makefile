@@ -4,10 +4,10 @@ PS5_PORT        ?= 9021
 
 include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 
-CFLAGS := -Wall -Werror -g -O2
+CFLAGS := -Wall -Werror -g -O2 $(CFLAGS_EXTRA)
 LDLIBS := -lkernel_sys
 
-PAYLOADS := shellcore_patch.elf dipsw78_trampoline.elf icc_power_on.elf
+PAYLOADS := shellcore_patch.elf dipsw78_trampoline.elf icc_power_on.elf iccnvs4_tool.elf
 
 all: $(PAYLOADS)
 
