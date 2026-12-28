@@ -105,6 +105,12 @@ Two observations:
    the DDD `DELETE_INCOMPLETE` state, but it is not evidence of an ICC
    rejection message — it is the ICC reporting the current DDD state.
 
+**Cross-console update (2026-12-28):** the `0x04` from `0x40019907` is not the
+pairing state after all. An independent researcher (dn3305, FW 13.60) read the
+same byte `0x04` on a console in `NOT_PAIRED` (2), so it does not track the DDD
+enum. On these builds it looks like a fixed status byte, not a pairing-state
+readout.
+
 **Hypothesis (not proven):** the ICC subsystem (believed to be a separate ARM
 microcontroller, though the architecture has not been independently confirmed)
 internally checks the DDD pairing state before routing power and silently
@@ -117,3 +123,15 @@ decision.
 Without a way to change the persistent DDD state (which requires ICC NVS
 writes with signature/MAC risk) or to identify and address the actual
 enforcement point, there is no known user-space path to power the drive on.
+
+**Cross-console update (2026-12-28):** dn3305's `ps4-ps5-disc-patch` (FW 13.60)
+reports a RAM-only path that does power the drive. Their boot chain applies
+Gl0ttis's `ps5-ddd-bypass` (the `turnOffBdDrive` no-op plus ShellCore `.bss`
+flags) and forces the kernel `GetPairingStatus` to return `PAIRED`; with that in
+place the drive powers up and reads discs even while unpaired. Over Discord the
+author confirmed the drive stays dead until the boot bypass is applied, that it
+does not power on by itself, and that completing the delete to `NOT_PAIRED` does
+not power it either. The chain also needs an HV/XOM-disable step
+(Byepervisor-Reborn) for its kernel-text patches. This is their result on 13.60,
+not verified here, and it mounts and installs discs without real cryptographic
+pairing (installed games still fail license verification at launch).

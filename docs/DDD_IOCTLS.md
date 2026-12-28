@@ -75,6 +75,27 @@ dynamic invocations could use it.
   input is a signed response that only the drive hardware (powered up and
   authenticated) can produce.
 
+## Cross-console observation (2026-12-28): completing the delete (4 → 2)
+
+An independent researcher (dn3305, `ps4-ps5-disc-patch`, FW 13.60) reported that
+a console that had been in `DELETE_INCOMPLETE` (4) later read as `NOT_PAIRED`
+(2). They attribute this to a diagnostic sequence that dispatched the
+DeleteForce ioctls (`0xC0284404`, `0xC0284405`, `0xC0284407`) and completed the
+pending delete. Their own notes say the ioctl argument struct was partly
+misaligned, so the exact input and ordering that drove the transition are not
+firmly established. On that console, now `NOT_PAIRED` and with their kernel and
+ShellCore bypass patches applied, discs mounted and installed, though the drive
+never cryptographically paired and installed games did not launch.
+
+The author treats this transition as optional, not required. In their chain the
+drive is powered by the Gl0ttis boot bypass and the pairing status is forced to
+`PAIRED` in RAM by a kernel `GetPairingStatus` patch, so disc mounting does not
+depend on changing the persistent state. Over Discord (2026-12-28) they said the
+drive stays dead until the boot bypass is applied, and that the 4 to 2 transition
+does not by itself power the drive. The move is also one-way offline: it finishes
+the unpairing, so the drive ends up `NOT_PAIRED` and needs PSN (or an unproven
+restore) for real pairing again. These are their unverified reports on FW 13.60.
+
 ## Error-code decoding (speculative)
 
 `0x800F140E` factors as:

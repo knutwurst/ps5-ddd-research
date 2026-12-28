@@ -4,6 +4,38 @@ Status as of 2026-11-01. Covers every public source found across GitHub,
 GBAtemp, psx-place, PSDevWiki, ONE Jailbreak, general web search, plus
 original binary analysis of SceSysCore.elf and SceShellCore.elf.
 
+## Update 2026-12-28: cross-console evidence weakens the byte-write hypothesis
+
+An independent researcher (dn3305, `ps4-ps5-disc-patch`, tested on FW 13.60)
+published read-only ICC NVS dumps and a working disc-mount bypass. Three of
+their findings bear on the plan below:
+
+1. **Byte 0 at offset 0x1000 is not a reliable state indicator.** On their
+   console it read `0x00` while the real SBL pairing state was `2`
+   (`NOT_PAIRED`). Our `0x04`-at-state-4 match now looks like coincidence, not a
+   clean enum field. Writing byte 0 to force `PAIRED` rests on an assumption the
+   cross-console data contradicts.
+2. **No pairing keys live in ICC NVS.** They read `/dev/iccnvs4`, `/dev/idata`
+   (AACS/CPRM blobs) and `/system_data/sysreg` and found no usable host-key or
+   auth material. Real drive authentication is an AACS `SEND KEY` exchange the
+   drive itself rejects when unpaired, not a byte in NVS.
+3. **The state moves through `/dev/ddd`, not through an NVS write.** Their
+   console started in `DELETE_INCOMPLETE` (4) and reached `NOT_PAIRED` (2) by
+   completing the pending delete with the DeleteForce ioctls
+   (`0xC0284404/4405/4407`). See [`DDD_IOCTLS.md`](DDD_IOCTLS.md).
+
+Net: the better-evidenced lever for the stuck `DELETE_INCOMPLETE` state is the
+`/dev/ddd` ioctl path, not the raw byte write described below. The SysCore
+`pwrite` precedent at `0xc30` is still real, but it updates the firmware/SDK
+version record, which is not the pairing record. The protocol below stays here
+for the record; treat the state-byte write as low-value and high-risk until the
+record format is actually understood.
+
+Over Discord (2026-12-28) the same researcher said neither the NVS write nor the
+`/dev/ddd` delete is needed for their disc-mount result: their kernel patch
+forces `GetPairingStatus` to report `PAIRED` in RAM and leaves the persistent
+state untouched. Unverified here, but it points away from any persistent write.
+
 ## Has anyone written to ICC NVS on a PS5?
 
 **No public payload or report.** But Sony's own SceSysCore binary does it.

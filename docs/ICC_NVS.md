@@ -82,6 +82,14 @@ Byte `0x00` was `0x04` on the console under investigation, matching
 persistent store the kernel loads the DDD state from at boot, but that has
 not been proven (the byte could be a copy, a log, or unrelated).
 
+**Cross-console update (2026-12-28):** an independent researcher (dn3305,
+`ps4-ps5-disc-patch`, FW 13.60) read this same offset on a console whose real
+SBL state was `2` (`NOT_PAIRED`) and saw byte `0x00` here, not `0x02`. So byte 0
+does not track the pairing enum across consoles, and the `0x04`-at-state-4 match
+above is likely coincidence. Their `0xc30` record read `07 00 60 13`
+(`0x1360` = FW 13.60) against our `05 00 60 11` (FW 11.60), confirming that
+`0xc30` holds the firmware/SDK version, not a pairing record.
+
 Bytes `0x10`-`0x13` are redacted (`XX XX XX XX`) because they contained
 non-zero, non-`0xFF` values that could be console-unique material. Whether
 they are pairing keys, a key hash, a MAC, or something else entirely is
