@@ -69,6 +69,9 @@ owner cannot afford to lose.
 - [`docs/ICCNVS4_TOOL.md`](docs/ICCNVS4_TOOL.md) — the `iccnvs4_tool` payload:
   dump the DDD-state record, test the write path safely, and how to contribute
   a dump from a drive in a known state.
+- [`docs/DDD_BYPASS_TIMING.md`](docs/DDD_BYPASS_TIMING.md) — the boot-time
+  pairing shutdown race, the Gl0ttis bypass result on 11.60, and why the
+  re-pairing lever is the `/dev/ddd` ioctl path.
 - [`payloads/`](payloads) — C sources for the ps5-payload-sdk toolchain.
 - [`scripts/`](scripts) — Python helpers for binary analysis.
 
